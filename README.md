@@ -155,6 +155,31 @@ Solutions to Advent of Code[^aoc] in Kotlin.
   </tr>
 </table>
 
+
+## aoc-2026-kotlin
+- [Advent of Code 2026][aoc2026]
+
+<table>
+  <tr>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day01.kt">01</a></td>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day02.kt">02</a></td>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day03.kt">03</a></td>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day04.kt">04</a></td>
+  </tr>
+  <tr>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day05.kt">05</a></td>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day06.kt">06</a></td>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day07.kt">07</a></td>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day08.kt">08</a></td>
+  </tr>
+  <tr>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day09.kt">09</a></td>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day10.kt">10</a></td>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day11.kt">11</a></td>
+    <td><a href="src/io/liodev/aoc/aoc2026/Day12.kt">12</a></td>
+  </tr>
+</table>
+
 [^aoc]:
     [Advent of Code][aoc] – An annual event of Christmas-oriented programming challenges started December 2015.
     Every year since then, beginning on the first day of December, a programming puzzle is published every day for twenty-five days.
