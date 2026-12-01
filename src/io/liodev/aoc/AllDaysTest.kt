@@ -7,12 +7,12 @@ import kotlin.reflect.KClass
 class AllDaysTest {
     companion object {
         @JvmStatic
-        fun data(): List<Array<*>> {
-            val tests2022: List<Array<*>> = (1..16).map { arrayOf("Day ${it.pad()}", 2022) }
-            val tests2023: List<Array<*>> = (1..25).map { arrayOf("Day ${it.pad()}", 2023) }
-            val tests2024: List<Array<*>> = (1..25).map { arrayOf("Day ${it.pad()}", 2024) }
-            val tests2025: List<Array<*>> = (1..12).map { arrayOf("Day ${it.pad()}", 2025) }
-            val tests2026: List<Array<*>> = (1..1).map { arrayOf("Day ${it.pad()}", 2026) }
+        fun data(): List<Array<Any>> {
+            val tests2022 = (1..16).map { arrayOf<Any>("Day ${it.pad()}", 2022) }
+            val tests2023 = (1..25).map { arrayOf<Any>("Day ${it.pad()}", 2023) }
+            val tests2024 = (1..25).map { arrayOf<Any>("Day ${it.pad()}", 2024) }
+            val tests2025 = (1..12).map { arrayOf<Any>("Day ${it.pad()}", 2025) }
+            val tests2026 = (1..1).map { arrayOf<Any>("Day ${it.pad()}", 2026) }
             return (tests2022 + tests2023 + tests2024 + tests2025 + tests2026)
         }
 
