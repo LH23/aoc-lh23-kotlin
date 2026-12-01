@@ -191,4 +191,7 @@ Solutions to Advent of Code[^aoc] in Kotlin.
 [aoc2022]:  https://adventofcode.com/2022
 [aoc2023]:  https://adventofcode.com/2023
 [aoc2024]:  https://adventofcode.com/2024
+[aoc2025]:  https://adventofcode.com/2025
+[aoc2026]:  https://adventofcode.com/2026
+[aoc2024]:  https://adventofcode.com/2024
 
