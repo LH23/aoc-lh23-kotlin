@@ -22,7 +22,7 @@ class Day11(
         reduceWorryLevelBy: Int = 1,
     ): Long {
         val activity = IntArray(monkeys.size) { 0 }
-        val monkeysItems = Array(monkeys.size) { monkeys[it].items.toMutableList() }
+        val monkeysItems = Array(monkeys.size) { ArrayDeque(monkeys[it].items) }
 
         repeat(rounds) {
             monkeys.forEachIndexed { i, monkey ->

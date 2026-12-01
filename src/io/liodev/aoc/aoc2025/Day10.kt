@@ -43,6 +43,7 @@ class Day10(
             expected: List<Boolean>,
         ): Int? {
             val queue = ArrayDeque<Pair<List<Boolean>, Int>>()
+            val visited = hashSetOf(initial)
             queue.addLast(Pair(initial, 0))
 
             while (queue.isNotEmpty()) {
@@ -55,7 +56,9 @@ class Day10(
                     val newState = state.mapIndexed { index, value ->
                         if (index in activation) !value else value
                     }
-                    queue.addLast(Pair(newState, steps + 1))
+                    if (visited.add(newState)) {
+                        queue.addLast(Pair(newState, steps + 1))
+                    }
                 }
             }
             return null
