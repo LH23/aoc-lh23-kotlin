@@ -12,7 +12,8 @@ class AllDaysTest {
             val tests2023: List<Array<*>> = (1..25).map { arrayOf("Day ${it.pad()}", 2023) }
             val tests2024: List<Array<*>> = (1..25).map { arrayOf("Day ${it.pad()}", 2024) }
             val tests2025: List<Array<*>> = (1..12).map { arrayOf("Day ${it.pad()}", 2025) }
-            return (tests2022 + tests2023 + tests2024 + tests2025)
+            val tests2026: List<Array<*>> = (1..1).map { arrayOf("Day ${it.pad()}", 2026) }
+            return (tests2022 + tests2023 + tests2024 + tests2025 + tests2026)
         }
 
         private fun Int.pad() = toString().padStart(2, '0')
