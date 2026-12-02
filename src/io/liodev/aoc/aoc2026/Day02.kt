@@ -1,6 +1,7 @@
 package io.liodev.aoc.aoc2026
 
 import io.liodev.aoc.Day
+import io.liodev.aoc.println
 import io.liodev.aoc.readInputAsString
 import io.liodev.aoc.runDay
 
@@ -10,26 +11,36 @@ class Day02(
 ) : Day<Long> {
     override val expectedValues = listOf(16L, 3411, 32, 5623)
 
-    private val pattern = "roygbv"
-
     private val instructions = input.toList()
+
+    private val pattern = "roygbv"
+    private val distances = buildMap {
+        for (start in pattern) {
+            for (end in pattern) {
+                val distance = (pattern.indexOf(end) - pattern.indexOf(start)) % pattern.length
+                this[start to end] = if (distance > 0) distance else distance + pattern.length
+            }
+        }
+    }
 
     override fun solvePart1(): Long {
         return calculateDistance(instructions)
     }
 
+    private fun calculateDistanceFunc(instr: List<Char>): Long =
+        (listOf('r') + instr).zipWithNext().sumOf { ab ->
+            distances[ab]!!
+        }.toLong()
+
     private fun calculateDistance(instructions: List<Char>): Long {
-        var distance = 0L
-        var currentElement = 0
+        var distance = 0
         for (waypoint in instructions) {
-            currentElement++
             distance++
-            while (waypoint != pattern[currentElement % pattern.length]) {
+            while (waypoint != pattern[distance % pattern.length]) {
                 distance++
-                currentElement++
             }
         }
-        return distance
+        return distance.toLong()
     }
 
     override fun solvePart2(): Long {
