@@ -11,8 +11,7 @@ class Day02(
     override val expectedValues = listOf(16L, 3411, 32, 5623)
 
     private val pattern = "roygbv"
-    private val patternLongWalk = "rvbgyo"
-    
+
     private val instructions = input.toList()
 
     override fun solvePart1(): Long {
@@ -25,7 +24,7 @@ class Day02(
         for (waypoint in instructions) {
             currentElement++
             distance++
-            while (waypoint != pattern[currentElement % 6]) {
+            while (waypoint != pattern[currentElement % pattern.length]) {
                 distance++
                 currentElement++
             }
@@ -34,14 +33,14 @@ class Day02(
     }
 
     override fun solvePart2(): Long {
-        var distance = 0L
         val colorCount = instructions.groupingBy { it }.eachCount()
-        for (color in pattern) {
-            distance += ((colorCount[color]?: 1) - 1) * 6
-        }
-        val ordered = patternLongWalk.filter { colorCount[it] != null }.toList()
-        distance += calculateDistance(ordered)
-        return distance
+        val longerWalkPattern = pattern[0] + pattern.substring(1).reversed()
+        val ordered = longerWalkPattern.filter { colorCount[it] != null }.toList()
+        return calculateRepeated(colorCount) + calculateDistance(ordered)
+    }
+
+    private fun calculateRepeated(colorCount: Map<Char, Int>) = pattern.sumOf { color ->
+        ((colorCount[color] ?: 1) - 1) * pattern.length
     }
 }
 
@@ -50,5 +49,5 @@ fun main() {
     val year = 2026
     val testInput = readInputAsString("src/input/$year/${name}_test.txt")
     val realInput = readInputAsString("src/input/$year/$name.txt")
-    runDay(Day02(testInput), Day02(realInput), year)
+    runDay(Day02(testInput), Day02(realInput), year, printTimings = true)
 }
