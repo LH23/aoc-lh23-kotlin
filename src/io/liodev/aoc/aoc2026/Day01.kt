@@ -10,8 +10,8 @@ class Day01(
 ) : Day<Long> {
     override val expectedValues = listOf(186276L, 689672100, 193050, 157068288)
 
-    private val gizmosIds = input.split("\n").map { it.toInt() }
-    private val idsSortedByCount = gizmosIds.toSet().sortedByDescending { value -> gizmosIds.count { it == value } }
+    private val containerIds = input.split("\n").map { it.toInt() }
+    private val idsSortedByCount = containerIds.toSet().sortedByDescending { value -> containerIds.count { it == value } }
 
     override fun solvePart1(): Long {
         return idsSortedByCount.take(3).fold(1, Long::times)
@@ -27,5 +27,5 @@ fun main() {
     val year = 2026
     val testInput = readInputAsString("src/input/$year/${name}_test.txt")
     val realInput = readInputAsString("src/input/$year/$name.txt")
-    runDay(Day01(testInput), Day01(realInput), year)
+    runDay(Day01(testInput), Day01(realInput), year, printTimings = true)
 }
