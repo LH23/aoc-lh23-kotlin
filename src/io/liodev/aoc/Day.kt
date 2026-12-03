@@ -4,7 +4,7 @@ import kotlin.time.measureTime
 
 interface Day<T> {
     /** Values expected for each test, in this order: [[Test Part1, Real Part1, Test Part2, Real Part2]] */
-    val expectedValues: List<T>
+    val expectedValues: List<T> get() = emptyList()
 
     /** Solve part 1 of the day */
     fun solvePart1(): T

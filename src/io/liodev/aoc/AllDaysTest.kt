@@ -3,6 +3,7 @@ package io.liodev.aoc
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import kotlin.reflect.KClass
+import kotlin.reflect.full.companionObjectInstance
 
 class AllDaysTest {
     companion object {
@@ -28,7 +29,12 @@ class AllDaysTest {
     ) {
         val dayClassName = "Day${day.drop(4)}"
         val dayClass = Class.forName("io.liodev.aoc.aoc$year.$dayClassName").kotlin
-        runTestForDay(dayClass as KClass<Day<*>>, year)
+        val spec = dayClass.companionObjectInstance as? DaySpec<*>
+        if (spec != null) {
+            spec.run(benchmark = false)
+        } else {
+            runTestForDay(dayClass as KClass<Day<*>>, year)
+        }
     }
 
     private fun runTestForDay(

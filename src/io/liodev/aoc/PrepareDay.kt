@@ -15,10 +15,12 @@ fun prepareDay(
     val srcKtFile = Path("src/io/liodev/aoc/aoc$year/Day$paddedDay.kt")
     if (!srcKtFile.exists()) {
         val dayTemplate =
-            readInputAsString("src/io/liodev/aoc/Day99.kt")
-                .replace("package io.liodev.aoc", "package io.liodev.aoc.aoc$year")
-                .replace("Day99", "Day$paddedDay")
-                .replace("val year = 2024", "val year = $year")
+            readInputAsString("src/io/liodev/aoc/Day99Cases.kt")
+                .replace(
+                    "package io.liodev.aoc\n",
+                    "package io.liodev.aoc.aoc$year\n\nimport io.liodev.aoc.Day\nimport io.liodev.aoc.DayCase\nimport io.liodev.aoc.DaySpec\n",
+                )
+                .replace("Day99Cases", "Day$paddedDay")
                 .replace("""// TEMPLATE .*?\n""".toRegex(), "// --- $year $day\n")
 
         srcKtFile.createParentDirectories()
