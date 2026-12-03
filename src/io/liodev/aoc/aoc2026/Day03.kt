@@ -1,8 +1,8 @@
 package io.liodev.aoc.aoc2026
 
 import io.liodev.aoc.Day
-import io.liodev.aoc.readInputAsString
-import io.liodev.aoc.runDay
+import io.liodev.aoc.DayCase
+import io.liodev.aoc.DaySpec
 import io.liodev.aoc.utils.Coord
 import io.liodev.aoc.utils.findAll
 import io.liodev.aoc.utils.get
@@ -11,7 +11,17 @@ import io.liodev.aoc.utils.get
 class Day03(
     input: String,
 ) : Day<Long> {
-    override val expectedValues = listOf(1L, 275, 5, 906)
+    companion object : DaySpec<Long>(
+        factory = ::Day03,
+        cases = listOf(
+            DayCase.test(part1 = 1L, part2 = 5),
+            DayCase.extra(2, part1 = 0, part2 = 6),
+            DayCase.extra(3, part1 = 2, part2 = 2),
+            DayCase.extra(4, part1 = 5, part2 = 6),
+            DayCase.extra(5, part1 = 91, part2 = 196),
+            DayCase.real(part1 = 275, part2 = 906),
+        )
+    )
 
     private val map = input.split("\n").map { it.toList() }
 
@@ -27,7 +37,6 @@ class Day03(
         }
     }.toLong()
 
-
     override fun solvePart2(): Long {
         val trees = map.findAll('#')
         return alignedSquares(trees) + rotatedSquares(trees)
@@ -40,17 +49,10 @@ class Day03(
             val hDist = topRight.c - topLeft.c
             val bottomLeft = topLeft.goLeft(vDist).goDown(hDist)
             val bottomRight = topRight.goDown(hDist).goLeft(vDist)
-            bottomLeft.validIndex(map) && bottomRight.validIndex(map)
-                    && map[bottomLeft] == '#' && map[bottomRight] == '#'
+            bottomLeft.validIndex(map) && bottomRight.validIndex(map) && map[bottomLeft] == '#' && map[bottomRight] == '#'
         }
     }.toLong()
 
 }
 
-fun main() {
-    val name = Day03::class.simpleName
-    val year = 2026
-    val testInput = readInputAsString("src/input/$year/${name}_test.txt")
-    val realInput = readInputAsString("src/input/$year/$name.txt")
-    runDay(Day03(testInput), Day03(realInput), year, printTimings = true)
-}
+fun main() = Day03.run(printTimings = true)
