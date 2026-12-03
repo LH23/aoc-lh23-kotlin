@@ -5,7 +5,6 @@ import io.liodev.aoc.readInputAsString
 import io.liodev.aoc.runDay
 import io.liodev.aoc.utils.Coord
 import io.liodev.aoc.utils.findAll
-import io.liodev.aoc.utils.times
 import io.liodev.aoc.utils.get
 
 // --- 2026 Day 3: Foggy Forest ---
@@ -17,38 +16,35 @@ class Day03(
     private val map = input.split("\n").map { it.toList() }
 
     override fun solvePart1(): Long = alignedSquares(map.findAll('#'))
-    
-    private fun alignedSquares(trees: List<Coord>): Long {
-        return trees.sumOf { topLeft ->
-            val topRightCandidates = trees.filter { (r, c) -> topLeft.r == r && topLeft.c < c }
-            topRightCandidates.count { topRight ->
-                val hDist = topRight.c - topLeft.c
-                val bottomLeft = topLeft.goDown(hDist)
-                val bottomRight = topRight.goDown(hDist)
-                bottomLeft.validIndex(map) && bottomRight.validIndex(map) &&
-                        map[bottomLeft] == '#' && map[bottomRight] == '#'
-            }
-        }.toLong()
-    }
+
+    private fun alignedSquares(trees: List<Coord>): Long = trees.sumOf { topLeft ->
+        val topRightCandidates = trees.filter { (r, c) -> topLeft.r == r && topLeft.c < c }
+        topRightCandidates.count { topRight ->
+            val dist = topRight.c - topLeft.c
+            val bottomLeft = topLeft.goDown(dist)
+            val bottomRight = topRight.goDown(dist)
+            bottomLeft.validIndex(map) && map[bottomLeft] == '#' && map[bottomRight] == '#'
+        }
+    }.toLong()
+
 
     override fun solvePart2(): Long {
         val trees = map.findAll('#')
         return alignedSquares(trees) + rotatedSquares(trees)
     }
 
-    private fun rotatedSquares(trees: List<Coord>): Long {
-        return trees.sumOf { topLeft ->
-            val topRightCandidates = trees.filter { (r, c) -> topLeft.r < r && topLeft.c < c }
-            topRightCandidates.count { topRight ->
-                val vDist = topRight.r - topLeft.r
-                val hDist = topRight.c - topLeft.c
-                val bottomLeft = topLeft.goLeft(vDist).goDown(hDist)
-                val bottomRight = topRight.goDown(hDist).goLeft(vDist)
-                bottomLeft.validIndex(map) && bottomRight.validIndex(map) &&
-                        map[bottomLeft] == '#' && map[bottomRight] == '#'
-            }
-        }.toLong()
-    }
+    private fun rotatedSquares(trees: List<Coord>): Long = trees.sumOf { topLeft ->
+        val topRightCandidates = trees.filter { (r, c) -> topLeft.r < r && topLeft.c < c }
+        topRightCandidates.count { topRight ->
+            val vDist = topRight.r - topLeft.r
+            val hDist = topRight.c - topLeft.c
+            val bottomLeft = topLeft.goLeft(vDist).goDown(hDist)
+            val bottomRight = topRight.goDown(hDist).goLeft(vDist)
+            bottomLeft.validIndex(map) && bottomRight.validIndex(map)
+                    && map[bottomLeft] == '#' && map[bottomRight] == '#'
+        }
+    }.toLong()
+
 }
 
 fun main() {
