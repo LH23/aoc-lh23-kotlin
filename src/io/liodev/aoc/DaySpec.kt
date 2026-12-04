@@ -13,7 +13,6 @@ open class DaySpec<T>(
         printTimings: Boolean = this.printTimings,
         benchmark: Boolean = printTimings,
     ) {
-        if (benchmark) println("Benchmarking $cases")
         val enclosing = this::class.java.enclosingClass
         val resolvedDayName = dayName ?: enclosing?.simpleName ?: error("Cannot infer day name")
         val resolvedYear =

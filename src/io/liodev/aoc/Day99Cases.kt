@@ -7,8 +7,8 @@ class Day99Cases(
     companion object : DaySpec<Long>(
         factory = ::Day99Cases,
         cases = listOf(
-            DayCase.test(part1 = -1L, part2 = -1),
-            DayCase.real(part1 = -1L, part2 = -1),
+            DayCase.test(part1 = 1, part2 = 1),
+            DayCase.real(part1 = 1, part2 = 1),
         )
     )
 
