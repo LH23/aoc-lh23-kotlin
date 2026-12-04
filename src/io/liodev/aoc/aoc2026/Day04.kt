@@ -4,25 +4,23 @@ import io.liodev.aoc.Day
 import io.liodev.aoc.DayCase
 import io.liodev.aoc.DaySpec
 
-// --- 2026 4
+// --- 2026 Day 4: Perilous Pier ---
 class Day04(
     input: String,
 ) : Day<Long> {
     companion object : DaySpec<Long>(
         factory = ::Day04, cases = listOf(
-            DayCase.test(part1 = 31, part2 = 16),
-            DayCase.real(part1 = 8057, part2 = 1921), // 8057 is the correct
+            DayCase.test(part1 = 16, part2 = 29),
+            DayCase.extra(2, part1 = 31, part2 = 16),
+            DayCase.real(part1 = 8057, part2 = 1921),
         )
     )
 
     private val barcodesList = input.split("\n")
-    val colors = "roygbv".toList()
 
-    override fun solvePart1(): Long {
-        return barcodesList.sumOf { barcode ->
-            calculateMinPrintSize(barcode)
-        }.toLong()
-    }
+    override fun solvePart1(): Long = barcodesList.sumOf { barcode ->
+        calculateMinPrintSize(barcode)
+    }.toLong()
 
     override fun solvePart2(): Long {
         val longBarcode = barcodesList.joinToString("") { it }
@@ -30,30 +28,28 @@ class Day04(
     }
 
     private fun calculateMinPrintSize(barcode: String): Int {
-        if (barcode.isEmpty()) return 1
-        val minsize = barcode.toSet().filter { it != '?' }.size.coerceAtLeast(1)
-        val maxsize = barcode.length
-        for (size in minsize..maxsize) {
+        val min = barcode.toSet().filter { it != '?' }.size.coerceAtLeast(1)
+        val max = barcode.length
+        for (size in min..max) {
             if (canBeRepeatedPattern(barcode.substring(0, size), barcode)) return size
         }
         return -1
     }
 
     private fun canBeRepeatedPattern(pattern: String, barcode: String): Boolean {
-        when {
-            pattern.length >= barcode.length -> pattern.isPrefixIgnoreWildcard(barcode)
-            else -> {
-                val chunks = barcode.chunked(pattern.length)
-                var updatedPattern = pattern
-                for (chunk in chunks) {
-                    if (!updatedPattern.isPrefixIgnoreWildcard(chunk)) {
-                        return false
-                    }
-                    updatedPattern = mergePattern(updatedPattern, chunk)
+        return if (pattern.length >= barcode.length) {
+            pattern.isPrefixIgnoreWildcard(barcode)
+        } else {
+            val chunks = barcode.chunked(pattern.length)
+            var updatedPattern = pattern
+            for (chunk in chunks) {
+                if (!updatedPattern.isPrefixIgnoreWildcard(chunk)) {
+                    return false
                 }
+                updatedPattern = mergePattern(updatedPattern, chunk)
             }
+            true
         }
-        return true
     }
 
     private fun mergePattern(pattern: String, chunk: String): String {
@@ -67,12 +63,28 @@ class Day04(
     }
 
     private fun String.isPrefixIgnoreWildcard(other: String): Boolean {
-        for (i in this.indices) {
-            if (i !in other.indices) break
+        for (i in 0..<length.coerceAtMost(other.length)) {
             if (this[i] != '?' && other[i] != '?' && this[i] != other[i]) return false
         }
         return true
     }
+
+    // SLOW PART 1 VERSION
+    private fun calculateMinPrintSizeSlow(barcode: String): Int {
+        if (barcode.isEmpty()) return 1
+        val min = barcode.toSet().filter { it != '?' }.size
+        val max = barcode.length
+        for (size in min..max) {
+            if (generatePatterns(size, barcode).any { pattern ->
+                    isRepeatedPattern(pattern, barcode)
+                }) {
+                return size
+            }
+        }
+        return -1
+    }
+
+    private val colors = "roygbv".toList()
 
     private fun generatePatterns(size: Int, barcode: String): List<String> {
         return when {
@@ -92,21 +104,6 @@ class Day04(
                 }
             }
         }
-    }
-
-    // SLOW PART 1 VERSION
-    private fun calculateMinPrintSizeSlow(barcode: String): Int {
-        if (barcode.isEmpty()) return 1
-        val minsize = barcode.toSet().filter { it != '?' }.size
-        val maxsize = barcode.length
-        for (size in minsize..maxsize) {
-            if (generatePatterns(size, barcode).any { pattern ->
-                    isRepeatedPattern(pattern, barcode)
-                }) {
-                return size
-            }
-        }
-        return -1
     }
 
     private fun isRepeatedPattern(pattern: String, barcode: String): Boolean {
