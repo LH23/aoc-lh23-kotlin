@@ -13,7 +13,7 @@ class AllDaysTest {
             val tests2023 = (1..25).map { arrayOf<Any>("Day ${it.pad()}", 2023) }
             val tests2024 = (1..25).map { arrayOf<Any>("Day ${it.pad()}", 2024) }
             val tests2025 = (1..12).map { arrayOf<Any>("Day ${it.pad()}", 2025) }
-            val tests2026 = (1..4).map { arrayOf<Any>("Day ${it.pad()}", 2026) }
+            val tests2026 = (1..5).map { arrayOf<Any>("Day ${it.pad()}", 2026) }
             return (tests2022 + tests2023 + tests2024 + tests2025 + tests2026)
         }
 
