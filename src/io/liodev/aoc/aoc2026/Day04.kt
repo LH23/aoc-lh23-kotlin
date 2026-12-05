@@ -37,30 +37,28 @@ class Day04(
     }
 
     private fun canBeRepeatedPattern(pattern: String, barcode: String): Boolean {
-        return if (pattern.length >= barcode.length) {
-            pattern.isPrefixIgnoreWildcard(barcode)
-        } else {
-            val chunks = barcode.chunked(pattern.length)
-            var updatedPattern = pattern
-            for (chunk in chunks) {
-                if (!updatedPattern.isPrefixIgnoreWildcard(chunk)) {
-                    return false
-                }
-                updatedPattern = mergePattern(updatedPattern, chunk)
+        val chunks = barcode.chunked(pattern.length)
+        var updatedPattern = pattern
+        for (chunk in chunks) {
+            if (!updatedPattern.isPrefixIgnoreWildcard(chunk)) {
+                return false
             }
-            true
+            updatedPattern = updatePattern(updatedPattern, chunk)
         }
+        return true
     }
 
-    private fun mergePattern(pattern: String, chunk: String): String {
-        var newPattern = ""
+    private fun updatePattern(pattern: String, chunk: String): String = buildList {
         for (i in pattern.indices) {
-            newPattern += if (pattern[i] != '?') pattern[i]
-            else if (i in chunk.indices && chunk[i] != '?') chunk[i]
-            else pattern[i]
+            add(
+                when {
+                    pattern[i] != '?' -> pattern[i]
+                    i in chunk.indices && chunk[i] != '?' -> chunk[i]
+                    else -> '?'
+                }
+            )
         }
-        return newPattern
-    }
+    }.joinToString("")
 
     private fun String.isPrefixIgnoreWildcard(other: String): Boolean {
         for (i in 0..<length.coerceAtMost(other.length)) {
@@ -69,15 +67,13 @@ class Day04(
         return true
     }
 
-    // SLOW PART 1 VERSION
+    // SLOW PART 1 aka SLEEPY GUY VERSION
     private fun calculateMinPrintSizeSlow(barcode: String): Int {
         if (barcode.isEmpty()) return 1
         val min = barcode.toSet().filter { it != '?' }.size
         val max = barcode.length
         for (size in min..max) {
-            if (generatePatterns(size, barcode).any { pattern ->
-                    isRepeatedPattern(pattern, barcode)
-                }) {
+            if (generatePatterns(size, barcode).any { isRepeatedPattern(it, barcode) }) {
                 return size
             }
         }
@@ -89,11 +85,10 @@ class Day04(
     private fun generatePatterns(size: Int, barcode: String): List<String> {
         return when {
             barcode.isEmpty() -> listOf()
-            size == 1 -> if (barcode[0] != '?') {
+            size == 1 -> if (barcode[0] != '?')
                 listOf("${barcode[0]}")
-            } else {
+            else
                 colors.map { "$it" }
-            }
 
             else -> {
                 val sublist = generatePatterns(size - 1, barcode.substring(1))
