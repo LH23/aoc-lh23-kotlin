@@ -34,7 +34,10 @@ class Day05(
             for (b1 in buttons) {
                 for (b2 in buttons) {
                     for (b3 in buttons) {
-                        add(microwaveValueAfter(listOf(b1, b2, b3), 0))
+                        val d1 = microwaveValueAfter(b1, 0)
+                        val d2 = microwaveValueAfter(b2, d1)
+                        val d3 = microwaveValueAfter(b3, d2)
+                        add (d3)
                     }
                 }
             }
@@ -42,42 +45,34 @@ class Day05(
     }
 
     override fun solvePart2(): Long {
-        val results = mutableSetOf(0)
-        val queuePresses = ArrayDeque<Pair<Int, MicrowaveButton>>()
-        val visited = mutableSetOf<Pair<Int, MicrowaveButton>>()
-        queuePresses.addAll(buttons.map { 0 to it })
+        val queuePresses = ArrayDeque<Int>()
+        queuePresses.add(0)
+        val visited = mutableSetOf<Int>()
         while (queuePresses.isNotEmpty()) {
-            val (displayedValue, button) = queuePresses.removeFirst()
-            visited.add(displayedValue to button)
-            
-            val newValue = microwaveValueAfter(listOf(button), displayedValue)
-            results.add(newValue)
-            
-            for (b in buttons) {
-                if ((newValue to b) in visited) continue
-                queuePresses.addLast(newValue to b)
+            val displayedValue = queuePresses.removeFirst()
+            visited.add(displayedValue)            
+            for (button in buttons) {
+                val newValue = microwaveValueAfter(button, displayedValue)
+                if (newValue in visited) continue
+                queuePresses.addLast(newValue)
             }
         }
-        return results.sumOf { it }.toLong()
+        return visited.sumOf { it }.toLong()
     }
 
-    private fun microwaveValueAfter(buttonPresses: List<MicrowaveButton>, initialValue: Int): Int {
-        var displayed = initialValue
-        for (pressed in buttonPresses) {
-            val newValue = when (pressed) {
-                is MicrowaveButton.Append -> "$displayed${pressed.value}".toInt()
-                is MicrowaveButton.Mult -> displayed * pressed.value
-                is MicrowaveButton.Div -> displayed / pressed.value
-                is MicrowaveButton.Repl -> "$displayed".replace(
-                    pressed.values.first, pressed.values.second
-                ).toInt()
+    private fun microwaveValueAfter(buttonPress: MicrowaveButton, displayed: Int): Int {
+        val newValue = when (buttonPress) {
+            is MicrowaveButton.Append -> "$displayed${buttonPress.value}".toInt()
+            is MicrowaveButton.Mult -> displayed * buttonPress.value
+            is MicrowaveButton.Div -> displayed / buttonPress.value
+            is MicrowaveButton.Repl -> "$displayed".replace(
+                buttonPress.values.first, buttonPress.values.second
+            ).toInt()
 
-                MicrowaveButton.Oct -> displayed.toString(8).toInt()
-                MicrowaveButton.Bksp -> displayed / 10
-            }
-            displayed = if (newValue <= 9999) newValue else displayed
+            MicrowaveButton.Oct -> displayed.toString(8).toInt()
+            MicrowaveButton.Bksp -> displayed / 10
         }
-        return displayed
+        return if (newValue <= 9999) newValue else displayed
     }
 }
 
@@ -104,4 +99,4 @@ sealed class MicrowaveButton {
     object Bksp : MicrowaveButton()
 }
 
-fun main() = Day05.run()
+fun main() = Day05.run(printTimings = true)
