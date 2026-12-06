@@ -3,7 +3,6 @@ package io.liodev.aoc.aoc2026
 import io.liodev.aoc.Day
 import io.liodev.aoc.DayCase
 import io.liodev.aoc.DaySpec
-import io.liodev.aoc.println
 
 // --- 2026 Day 5: Rhythmic Factory ---
 class Day05(
@@ -35,9 +34,7 @@ class Day05(
             for (b1 in buttons) {
                 for (b2 in buttons) {
                     for (b3 in buttons) {
-                        val result = microwaveValueAfter(listOf(b1, b2, b3), 0)
-                        //println("value for $b1, $b2, $b3: $result")
-                        add(result)
+                        add(microwaveValueAfter(listOf(b1, b2, b3), 0))
                     }
                 }
             }
@@ -52,8 +49,10 @@ class Day05(
         while (queuePresses.isNotEmpty()) {
             val (displayedValue, button) = queuePresses.removeFirst()
             visited.add(displayedValue to button)
+            
             val newValue = microwaveValueAfter(listOf(button), displayedValue)
             results.add(newValue)
+            
             for (b in buttons) {
                 if ((newValue to b) in visited) continue
                 queuePresses.addLast(newValue to b)
