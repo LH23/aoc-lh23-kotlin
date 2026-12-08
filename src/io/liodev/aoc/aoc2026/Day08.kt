@@ -50,21 +50,21 @@ class Day08(
                 n++
             }
             n--
-            var passphrase = seed
+            val passphrase = StringBuilder(seed)
             var n2 = 1
-            while (passphrase.length < 2 * n + 1) {
-                passphrase += passphrase.substring(n2 - 1, 2 * n2 - 1).reversed()
+            while (passphrase.length < 2 * n) {
+                passphrase.append(passphrase.substring(n2 - 1, 2 * n2 - 1).reversed())
                 n2++
             }
-            val offset = start - (calcLength - n) - 1
-            val finalChunk = passphrase.substring(n - 1, n - 1 + n).reversed()
+            val offset = start - (calcLength - n)
+            val finalChunk = passphrase.substring(n, n + n).reversed()
             return finalChunk.substring(offset.toInt(), offset.toInt() + length)
         }
     }
 
-    override fun solvePart1(): String = params.generatePassword()
+    override fun solvePart1(): String = params.generatePasswordFaster()
 
     override fun solvePart2(): String = params.copy(start = params.start + 100000000000000L).generatePasswordFaster()
 }
 
-fun main() = Day08.run(printTimings = true, benchmark = false)
+fun main() = Day08.run(printTimings = true)
