@@ -47,7 +47,7 @@ fun prepareDay(
 
 @Suppress("KotlinConstantConditions")
 fun main() {
-    val day = 8
+    val day = 10
     val year = 2026
 
     if (year in 2015..2030 && day in 1..25) {
