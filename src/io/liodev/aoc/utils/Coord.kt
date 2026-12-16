@@ -126,6 +126,14 @@ enum class Dir {
             South -> West
             West -> North
         }
+
+    fun opposite(): Dir =
+        when (this) {
+            North -> South
+            West -> East
+            South -> North
+            East -> West
+        }
 }
 
 fun Pair<Int, Int>.toCoord() = Coord(this)

@@ -13,7 +13,7 @@ import java.util.PriorityQueue
 import java.util.logging.Level
 import kotlin.math.abs
 
-// --- 2026 12
+// --- 2026 Day 12: Unfathomable Workshop ---
 class Day12(
     input: String,
 ) : Day<Long> {
