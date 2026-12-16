@@ -64,13 +64,14 @@ class Day12(
     }
 
     private fun recursiveLabyrinth(level: Int, roomName: Char, start: Dir, end: Dir): Long {
-        val minSteps = minStepsMap[Key(level, roomName, start, end)]
+        val key = Key(level, roomName, start, end)
+        val minSteps = minStepsMap[key]
         return minSteps ?: if (level == 0) {
             val labyrinth = schematics[roomName]!!.mundaneMode
             val startCoord = labyrinth.getCoord(start)
             val endCoord = labyrinth.getCoord(end)
             val steps = calculateMinStepsAStarMundane(startCoord, endCoord, labyrinth)
-            minStepsMap[Key(level, roomName, start, end)] = steps
+            minStepsMap[key] = steps
             steps
         } else {
             val labyrinth = schematics[roomName]!!.recursiveMode
@@ -79,12 +80,12 @@ class Day12(
             val steps = calculateMinStepsDijkstraRecursive(
                 startCoord, endCoord, start, end, labyrinth, level
             )
-            minStepsMap[Key(level, roomName, start, end)] = steps
+            minStepsMap[key] = steps
             steps
         }
     }
 
-    typealias CoordFromDir = Pair<Coord, Dir>
+    data class CoordFromDir(val coord: Coord, val dir: Dir)
 
     private fun calculateMinStepsDijkstraRecursive(
         start: Coord,
@@ -96,7 +97,8 @@ class Day12(
     ): Long {
         val startState = CoordFromDir(start, startDir)
         val endState = CoordFromDir(end, endDir)
-        val openSet = PriorityQueue<Pair<CoordFromDir, Long>>(compareBy { (_, gValue) -> gValue }).apply { add(startState to 0L) }
+        val openSet = PriorityQueue<Pair<CoordFromDir, Long>>(compareBy { (_, gValue) -> gValue })
+            .apply { add(startState to 0L) }
         val visited = mutableSetOf<CoordFromDir>()
         val bestState = mutableMapOf(startState to 0L)
 
@@ -106,26 +108,23 @@ class Day12(
             if (current == endState) return gValue
 
             for (exitDir in Dir.entries) {
-                val minSteps =
-                    recursiveLabyrinth(depth - 1, region[current.first], current.second, exitDir)
+                val minSteps = recursiveLabyrinth(depth - 1, region[current.coord], current.dir, exitDir)
                 if (minSteps >= infinity) continue
-                val sameCellState = CoordFromDir(current.first, exitDir)
+                val sameCellState = CoordFromDir(current.coord, exitDir)
                 val sameCellGScore = gValue + minSteps
-                if (sameCellState !in visited && sameCellGScore < bestState.getOrDefault(
-                        sameCellState, infinity
-                    )
+                if (sameCellState !in visited &&
+                    sameCellGScore < bestState.getOrDefault(sameCellState, infinity)
                 ) {
                     bestState[sameCellState] = sameCellGScore
                     openSet.offer(sameCellState to sameCellGScore)
                 }
 
-                val next = current.first.move(exitDir)
+                val next = current.coord.move(exitDir)
                 if (next.validIndex(region)) {
                     val nextState = CoordFromDir(next, exitDir.opposite())
                     val tentativeGScore = gValue + minSteps + 1
-                    if (nextState !in visited && tentativeGScore < bestState.getOrDefault(
-                            nextState, infinity
-                        )
+                    if (nextState !in visited &&
+                        tentativeGScore < bestState.getOrDefault(nextState, infinity)
                     ) {
                         bestState[nextState] = tentativeGScore
                         openSet.offer(nextState to tentativeGScore)
@@ -141,7 +140,6 @@ class Day12(
         end: Coord,
         region: List<List<Char>>,
     ): Long {
-        if (region[start] == '#' || region[end] == '#') return infinity
         val openSet = PriorityQueue<Pair<List<Coord>, Int>>(compareBy { (path, gValue) ->
             gValue + path.last().manhattanDistance(end)
         }).apply { add(listOf(start) to 0) }
