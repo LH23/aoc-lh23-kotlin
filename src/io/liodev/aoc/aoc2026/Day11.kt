@@ -74,17 +74,6 @@ class Day11(
             }
         }
 
-        fun revert(acc: Long): List<Long> {
-            val reverted = if (operation == '+') {
-                acc - operationValue
-            } else {
-                operationValue - acc
-            }
-            val result = listOf(reverted, acc)
-            return result.filter { execute(it) == acc }
-        }
-
-        
         fun revertOp(acc: Long): Long {
             return if (operation == '+') {
                 acc - operationValue
@@ -132,22 +121,13 @@ class Day11(
     override fun solvePart2(): Long {
         var ranges = listOf(2026L..2026L)
         for (instr in instructions.reversed()) {
-            //println("Calculating ranges before $instr")
-            ranges = revertInstruction(ranges, instr)
+            val prevRanges = mutableListOf<LongRange>()
+            for (range in ranges) {
+                prevRanges.addAll(instr.revert(range))
+            }
+            ranges = prevRanges.simplify()
         }
-        //println("Final ranges $ranges")
         return ranges.sumOf { it.last - it.first + 1L }
-    }
-
-    private fun revertInstruction(
-        ranges: List<LongRange>,
-        instruction: Instruction,
-    ): List<LongRange> {
-        val prevRanges = mutableListOf<LongRange>()
-        for (range in ranges) {
-            prevRanges.addAll(instruction.revert(range))
-        }
-        return prevRanges.simplify()
     }
 
     private fun List<LongRange>.simplify(): List<LongRange> {
@@ -165,33 +145,6 @@ class Day11(
             }
         }
         return mergedRanges
-    }
-
-    private fun getCandidates(
-        target: Long, reversedInstructions: List<Instruction>
-    ): Set<Long> {
-        var candidates = setOf(target)
-        for (i in reversedInstructions.indices) {
-            val instr = reversedInstructions[i]
-            val result = candidates.flatMap { instr.revert(it) }.toSet()
-            candidates = result
-        }
-        return candidates
-    }
-
-    private fun goBackRecursive(
-        instructions: List<Instruction>,
-        acc: Long,
-    ): Long {
-        if (instructions.isEmpty()) {
-            return 1L
-        } else {
-            val instr = instructions.first()
-            return instr.revert(acc).sumOf {
-                if (instructions.size == 1) 1L
-                else goBackRecursive(instructions.drop(1), it)
-            }
-        }
     }
 }
 
