@@ -7,8 +7,6 @@ import io.liodev.aoc.utils.Coord
 import io.liodev.aoc.utils.Dir
 import io.liodev.aoc.utils.get
 import io.liodev.aoc.utils.findAll
-import io.liodev.aoc.utils.printMatrix
-import io.liodev.aoc.utils.set
 import io.liodev.aoc.utils.validIndex
 import java.util.PriorityQueue
 import kotlin.math.abs
@@ -20,13 +18,12 @@ class Day10(
     companion object : DaySpec<Long>(
         factory = ::Day10,
         cases = listOf(
-            // p2: 21 * 16 * 34
             DayCase.test(part1 = 48384, part2 = 11424),
             DayCase.real(part1 = 40609382400, part2 = 705219840),
         )
     )
 
-    //paths (.), crystals (#), robots (@), and shelters (S)
+    // paths (.), crystals (#), robots (@), and shelters (S)
     private val regions = input.split("\n\n").map { region -> region.lines().map { it.toList() } }
 
     override fun solvePart1(): Long {
@@ -52,7 +49,7 @@ class Day10(
         region: List<List<Char>>,
     ): List<Coord> {
         val openSet = PriorityQueue<Pair<List<Coord>, Int>>(compareBy { (path, gValue) ->
-            gValue + path.last().heuristic(end)
+            gValue + path.last().manhattanDistance(end)
         }).apply { add(listOf(start) to 0) }
         val gScore = mutableMapOf(start to 0)
         val visited = mutableSetOf<Coord>()
@@ -76,8 +73,6 @@ class Day10(
         error("No path found")
     }
 
-    private fun Coord.heuristic(end: Coord): Int = abs(this.r - end.r) + abs(this.c - end.c)
-
     private fun calculateBroadcastSteps(region: List<List<Char>>): Int {
         val shelters = region.findAll('S')
         val distanceToShelter = buildMap {
@@ -86,16 +81,9 @@ class Day10(
                 putAll(reached)
             }
         }
-        // debug print
-//        val distancesArray = region.map { it.toMutableList() }
-//        for (coord in distanceToShelter.keys) {
-//            distancesArray[coord] = distanceToShelter[coord]!!.digitToChar(30)
-//        }
-//        distancesArray.printMatrix()
 
         val robots = region.findAll('@').sortedBy { it.c }
         val broadcast = minBroadcastLengthAStar(region, robots, distanceToShelter)
-//        println("Min broadcast $broadcast length ${broadcast.length}")
         return broadcast.length
     }
 
@@ -104,16 +92,16 @@ class Day10(
         robots: List<Coord>,
         distanceToShelter: Map<Coord, Int>
     ): String {
-        val openSet = PriorityQueue<Pair<List<Coord>, String>>(compareBy { (robotPositions, steps) ->
-            steps.length + robotPositions.maxOf { distanceToShelter[it]!! }
-        }).apply { add(robots to "") }
+        val openSet = PriorityQueue<Triple<List<Coord>, String, Int>>(
+            compareBy({ it.third }, { -it.second.length })
+        ).apply { add(Triple(robots,"", robots.maxOf { distanceToShelter[it]!! })) }
         val bestPaths = mutableMapOf(robots to "")
         val visited = mutableSetOf<List<Coord>>()
 
         while (openSet.isNotEmpty()) {
             val (robotPositions, steps) = openSet.poll()
             if (!visited.add(robotPositions)) continue
-            if (robotPositions.sumOf { distanceToShelter[it]!! } == 0) return steps
+            if (robotPositions.all { distanceToShelter[it]!! == 0 }) return steps
 
             for (dir in Dir.entries) {
                 val nextRobotPositions = robotPositions.map { region.tryToMove(it, dir) }
@@ -121,7 +109,11 @@ class Day10(
                     val newPath = steps + dir.toStep()
                     if (newPath.length < (bestPaths[nextRobotPositions]?.length ?: (Int.MAX_VALUE / 2))) {
                         bestPaths[nextRobotPositions] = newPath
-                        openSet.offer(nextRobotPositions to newPath)
+                        openSet.offer( Triple(
+                            nextRobotPositions,
+                            newPath,
+                            newPath.length + nextRobotPositions.maxOf { distanceToShelter[it]!! }
+                        ))
                     }
                 }
             }
