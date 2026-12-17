@@ -3,15 +3,10 @@ package io.liodev.aoc.aoc2026
 import io.liodev.aoc.Day
 import io.liodev.aoc.DayCase
 import io.liodev.aoc.DaySpec
-import io.liodev.aoc.println
 import io.liodev.aoc.utils.Coord
 import io.liodev.aoc.utils.Dir
-import io.liodev.aoc.utils.dirFromTo
 import io.liodev.aoc.utils.get
-import io.liodev.aoc.utils.validIndex
 import java.util.PriorityQueue
-import java.util.logging.Level
-import kotlin.math.abs
 
 // --- 2026 Day 12: Unfathomable Workshop ---
 class Day12(
@@ -107,7 +102,7 @@ class Day12(
             if (!visited.add(current)) continue
             if (current == endState) return gValue
 
-            for (exitDir in Dir.entries) {
+            for (exitDir in Dir.entries - current.dir) {
                 val minSteps = recursiveLabyrinth(depth - 1, region[current.coord], current.dir, exitDir)
                 if (minSteps >= infinity) continue
                 val sameCellState = CoordFromDir(current.coord, exitDir)
